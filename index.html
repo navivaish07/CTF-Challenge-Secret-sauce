@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenge 1 • Secret Sauce</title>
+    <style>
+        :root {
+            --bg: #010a0d;
+            --panel: rgba(2, 14, 19, 0.94);
+            --border: rgba(59, 161, 125, 0.22);
+            --text: #d6f8d8;
+            --muted: #6ebf99;
+            --accent: #6df3c7;
+            --accent-strong: #84ffcf;
+            --error: #ff7d7d;
+            --success: #9df2a2;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Courier New', Courier, monospace;
+            color: var(--text);
+            display: grid;
+            place-items: center;
+            background: radial-gradient(circle at top left, rgba(24, 161, 136, 0.14), transparent 24%),
+                        linear-gradient(180deg, #041014 0%, #02080a 100%);
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: min(94vw, 520px);
+            padding: 2rem 1.6rem;
+            border-radius: 0.85rem;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            box-shadow: 0 0 0 1px rgba(18, 89, 64, 0.05), 0 20px 60px rgba(0, 0, 0, 0.45);
+            text-align: left;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            box-shadow: inset 0 0 1px rgba(255,255,255,0.08);
+            pointer-events: none;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            background: rgba(52, 211, 153, 0.12);
+            color: var(--accent);
+            font-size: 0.82rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            margin: 0 0 0.6rem;
+            color: var(--accent-strong);
+            font-size: clamp(1.9rem, 4vw, 2.6rem);
+            letter-spacing: 0.08em;
+        }
+
+        p, .hint {
+            margin: 0 0 1rem;
+            font-size: 0.97rem;
+            line-height: 1.6;
+            color: var(--muted);
+        }
+
+        .hint {
+            background: rgba(69, 123, 104, 0.08);
+            padding: 0.9rem 1rem;
+            border-radius: 0.85rem;
+            color: #9ee9c3;
+            font-size: 0.92rem;
+        }
+
+        .terminal-lines {
+            margin: 1.3rem 0;
+            padding: 1rem 1.05rem;
+            border-radius: 0.95rem;
+            background: rgba(0, 0, 0, 0.24);
+            border: 1px solid rgba(132, 255, 207, 0.18);
+            font-size: 0.95rem;
+            color: var(--text);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        button {
+            width: 100%;
+            border: 1px solid rgba(109, 243, 199, 0.28);
+            border-radius: 0.95rem;
+            padding: 0.95rem 1rem;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text);
+            background: rgba(2, 18, 25, 0.96);
+            cursor: pointer;
+            transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+            margin-bottom: 0.8rem;
+            text-align: left;
+            letter-spacing: 0.02em;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            border-color: rgba(109, 243, 199, 0.65);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+        }
+
+        #loginBtn {
+            color: #b6ffd8;
+            background: linear-gradient(180deg, rgba(12, 40, 35, 0.96), rgba(12, 40, 35, 0.9));
+        }
+
+        button.admin-btn {
+            display: none;
+            color: #fefefe;
+            background: linear-gradient(180deg, rgba(13, 33, 53, 0.95), rgba(4, 14, 27, 0.97));
+        }
+
+        #message {
+            margin-top: 1rem;
+            padding: 1rem 1.05rem;
+            border-radius: 0.95rem;
+            min-height: 106px;
+            font-weight: 600;
+            line-height: 1.55;
+            background: rgba(0, 20, 27, 0.95);
+            border: 1px solid rgba(109, 243, 199, 0.18);
+            color: var(--text);
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: 'Courier New', Courier, monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="badge">⚡ Challenge 1 • Secret Sauce</div>
+        <h1>Terminal Access</h1>
+        <p>Use the buttons below to emulate a console login and reveal the admin flag gate.</p>
+
+        <div class="terminal-lines">$ ./start-session
+> guest@challenge1:~$ authenticate --mode guest
+> login successful
+> role: guest
+</div>
+
+        <button id="loginBtn">Run Guest Login</button>
+        <button id="adminBtn" class="admin-btn">Request Admin Flag</button>
+
+        <div id="message"></div>
+    </div>
+
+    <script>
+        const messageDiv = document.getElementById('message');
+        const adminBtn = document.getElementById('adminBtn');
+
+        if (localStorage.getItem('token')) {
+            adminBtn.style.display = 'block';
+        }
+
+        document.getElementById('loginBtn').addEventListener('click', async () => {
+            messageDiv.style.color = '#cbd5e1';
+            messageDiv.innerText = 'Authenticating...';
+            try {
+                const response = await fetch('api/login');
+                const data = await response.json();
+
+                if (data.token) {
+                    localStorage.setItem('token', data.token);
+
+                    const payloadBase64 = data.token.split('.')[1];
+                    const payload = JSON.parse(atob(payloadBase64));
+
+                    messageDiv.style.color = '#67e8f9';
+                    messageDiv.innerText = `Welcome, ${payload.username}!\nRole: ${payload.role}\n\nToken saved to LocalStorage.`;
+
+                    adminBtn.style.display = 'block';
+                } else {
+                    messageDiv.style.color = '#fda4af';
+                    messageDiv.innerText = 'Login failed.';
+                }
+            } catch (error) {
+                console.error(error);
+                messageDiv.style.color = '#fda4af';
+                messageDiv.innerText = 'An error occurred.';
+            }
+        });
+
+        document.getElementById('adminBtn').addEventListener('click', async () => {
+            messageDiv.style.color = '#cbd5e1';
+            messageDiv.innerText = 'Accessing Admin Area...';
+            const token = localStorage.getItem('token');
+            try {
+                const response = await fetch('api/admin-flag', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+
+                if (data.flag) {
+                    messageDiv.style.color = '#86efac';
+                    messageDiv.innerText = `ACCESS GRANTED:\n${data.flag}`;
+                } else {
+                    messageDiv.style.color = '#fda4af';
+                    messageDiv.innerText = `ACCESS DENIED: ${data.error}`;
+                }
+            } catch (error) {
+                console.error(error);
+                messageDiv.style.color = '#fda4af';
+                messageDiv.innerText = 'An error occurred fetching the admin area.';
+            }
+        });
+    </script>
+</body>
+</html>

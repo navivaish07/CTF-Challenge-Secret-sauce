@@ -1,0 +1,14 @@
+# Legacy Configuration Backup
+# DO NOT DEPLOY TO PRODUCTION
+
+PORT=3000
+NODE_ENV=development
+
+# Authentication
+JWT_SECRET="s3cr3t_sauce_1337"
+JWT_EXPIRES_IN="1h"
+
+# Database (Mock)
+DB_HOST="127.0.0.1"
+DB_USER="admin"
+DB_PASS="dev_password_123!"
